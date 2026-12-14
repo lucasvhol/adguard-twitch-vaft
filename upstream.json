@@ -1,0 +1,12 @@
+{
+  "repository": "ryanbr/TwitchAdSolutions",
+  "path": "vaft/vaft-ublock-origin.js",
+  "commit": "0fbb1a9593b662f32078b5178fc21b171a4ab974",
+  "source_url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/0fbb1a9593b662f32078b5178fc21b171a4ab974/vaft/vaft-ublock-origin.js",
+  "source_sha256": "bf3c7e4b3b99b6bbe1b580749a25827bf42437942bcf46cb1c1454dd173248ab",
+  "internal_version": 222,
+  "upstream_date": "2026-12-11T04:01:00Z",
+  "upstream_message": "vaft 68.5.136 / testing 715.0.97: keep the hold for a recorded session about to come clean; honest autoplay commit line",
+  "rule_bytes": 194956,
+  "filter_sha256": "4e9f4151951fedc5c00fb679d45e4d28955ae16da1703986d93c13d35fd66957"
+}
