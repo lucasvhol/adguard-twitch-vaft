@@ -1,0 +1,14 @@
+{
+  "name": "adguard-twitch-vaft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "sync": "node scripts/sync.mjs"
+  },
+  "dependencies": {
+    "acorn": "8.15.0",
+    "terser": "5.44.1"
+  }
+}
