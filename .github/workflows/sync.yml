@@ -1,17 +1,24 @@
 name: Sync stable VAFT
 on:
   schedule:
+    # Off-peak minutes; GitHub may still delay or drop scheduled runs under load.
     - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the upstream commit is unchanged
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - 'scripts/**'
       - 'test/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/sync.yml'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: vaft-sync
   cancel-in-progress: false
@@ -19,27 +26,69 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24'
+      - name: Check upstream revision
+        id: upstream
+        run: node scripts/sync.mjs --check
+      - name: Decide whether to rebuild
+        id: plan
+        env:
+          CHANGED: ${{ steps.upstream.outputs.changed }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          # Scheduled runs only rebuild on an upstream change; push/dispatch rebuild to validate script changes.
+          if [[ "$CHANGED" == true || "$GITHUB_EVENT_NAME" == push || "$FORCE" == true ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "VAFT unchanged, skipping build" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Install conversion dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+        if: steps.plan.outputs.build == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Unit tests
+        if: steps.plan.outputs.build == 'true'
         run: npm test
       - name: Fetch pinned upstream and build filter
+        id: build
+        if: steps.plan.outputs.build == 'true'
+        env:
+          UPSTREAM_SHA: ${{ steps.upstream.outputs.sha }}
         run: npm run sync
       - name: Publish only changed validated outputs
+        if: steps.plan.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          SHORT_SHA: ${{ steps.build.outputs.short_sha }}
+          RULE_BYTES: ${{ steps.build.outputs.rule_bytes }}
         run: |
           git add filter.txt upstream.json LICENSE
           if git diff --cached --quiet; then
-            echo "VAFT unchanged"
+            echo "VAFT $VERSION ($SHORT_SHA) already published" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "chore: sync stable VAFT"
-          git push origin HEAD:main
+          git commit -m "chore: sync VAFT $VERSION (upstream $SHORT_SHA)"
+          # main can move while we build (e.g. a script change); rebase our output commit and retry.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Published VAFT $VERSION ($SHORT_SHA, $RULE_BYTES rule bytes)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep $((attempt * 5))
+            git fetch --deepen=50 origin main
+            git rebase FETCH_HEAD
+          done
+          echo "::error::Push to main failed after 3 attempts"
+          exit 1

@@ -16,7 +16,9 @@ The URL becomes available after the first successful sync. The filter executes t
 
 ## Updates
 
-[GitHub Actions](https://github.com/lucasvhol/adguard-twitch-vaft/actions) checks stable upstream every 30 minutes, downloads the commit-pinned script and license, converts the uBlock resource into a single AdGuard JavaScript rule, and validates syntax before publishing changed outputs. Failed builds leave the previous filter intact. GitHub scheduling and AdGuard refresh may be delayed; GitHub can disable scheduled workflows in inactive public repositories.
+[GitHub Actions](https://github.com/lucasvhol/adguard-twitch-vaft/actions) checks stable upstream every 30 minutes with a single authenticated GitHub API call and exits early when the upstream commit for `vaft/vaft-ublock-origin.js` is unchanged. When it changes, the workflow downloads the commit-pinned script and license, converts the uBlock resource into a single AdGuard JavaScript rule, and validates syntax before publishing changed outputs. Failed builds leave the previous filter intact. Run the workflow manually with **force** to rebuild without an upstream change.
+
+GitHub delays or drops scheduled runs under load, so updates can lag upstream by hours; AdGuard refresh adds further delay. GitHub also disables scheduled workflows in public repositories after 60 days without activity.
 
 The converter avoids identifier mangling and compression because VAFT serializes functions into workers. Syntax validation does not establish browser injection timing, rule-size acceptance, or live Twitch playback compatibility. If AdGuard rejects the rule or playback breaks, disable it and report the issue.
 
