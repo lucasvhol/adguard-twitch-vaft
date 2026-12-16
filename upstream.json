@@ -1,12 +1,12 @@
 {
   "repository": "ryanbr/TwitchAdSolutions",
   "path": "vaft/vaft-ublock-origin.js",
-  "commit": "387fb5555e2a3d4366a6a9505b57d9f23c19def4",
-  "source_url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/387fb5555e2a3d4366a6a9505b57d9f23c19def4/vaft/vaft-ublock-origin.js",
-  "source_sha256": "2f7fcd4742f6e8842c4d49fc63d65cc6af757e58cdb290e0634ca9edca7e6731",
-  "internal_version": 223,
-  "upstream_date": "2026-12-14T22:19:23Z",
-  "upstream_message": "vaft 68.5.137 / testing 715.0.98: signed-out backups get their own play session; signed-in fallback when signed-out tokens are refused",
-  "rule_bytes": 196469,
-  "filter_sha256": "3b602d508519ab1c9992b673902285e6155b3fcef4aa7b4b3a767313fca387cf"
+  "commit": "bae50610be611abb8dea549efe8cb423cf015ca2",
+  "source_url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/bae50610be611abb8dea549efe8cb423cf015ca2/vaft/vaft-ublock-origin.js",
+  "source_sha256": "0e68d2254290a8e4e13ef08af5651dfd8e9f898b1304172b4117048741e832a9",
+  "internal_version": 227,
+  "upstream_date": "2026-12-16T05:27:58Z",
+  "upstream_message": "vaft 68.5.141 / testing 715.0.102 / video-swap-new 1.115 / strip 1.21: block replay ads in every script and in embedded replays",
+  "rule_bytes": 198945,
+  "filter_sha256": "6f0949e85529b3dcadea208bd437ca1a277e23c7d3944aebfec91d2a53937a33"
 }
