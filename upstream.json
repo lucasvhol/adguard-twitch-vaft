@@ -1,12 +1,12 @@
 {
   "repository": "ryanbr/TwitchAdSolutions",
   "path": "vaft/vaft-ublock-origin.js",
-  "commit": "bae50610be611abb8dea549efe8cb423cf015ca2",
-  "source_url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/bae50610be611abb8dea549efe8cb423cf015ca2/vaft/vaft-ublock-origin.js",
-  "source_sha256": "0e68d2254290a8e4e13ef08af5651dfd8e9f898b1304172b4117048741e832a9",
-  "internal_version": 227,
-  "upstream_date": "2026-12-16T05:27:58Z",
-  "upstream_message": "vaft 68.5.141 / testing 715.0.102 / video-swap-new 1.115 / strip 1.21: block replay ads in every script and in embedded replays",
-  "rule_bytes": 198945,
-  "filter_sha256": "6f0949e85529b3dcadea208bd437ca1a277e23c7d3944aebfec91d2a53937a33"
+  "commit": "1d1fb240ca90fcd9e07054475623523ae21dd9f8",
+  "source_url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/1d1fb240ca90fcd9e07054475623523ae21dd9f8/vaft/vaft-ublock-origin.js",
+  "source_sha256": "1aba7ea2b754a15bd018d1734c084c5b709fe456280e91675f7d56452a98a4b6",
+  "internal_version": 230,
+  "upstream_date": "2026-12-18T07:29:31Z",
+  "upstream_message": "vaft 68.5.144 / testing 715.0.104: pod count follows the largest POD-LENGTH and the ads marked\n\nThe pod size was the first POD-LENGTH at detection and never moved, so a 5-ad\n75s break whose first marker read 1 logged \"Pod ad 5 of 1\". It now takes the\nlargest POD-LENGTH in the window, rises per poll to the largest seen and the ads\nmarked, and the line says when Twitch declared fewer.",
+  "rule_bytes": 199164,
+  "filter_sha256": "557b44045ebdf50490b5e31b184b2f3aab350621908e85a79980b09cea33563c"
 }
