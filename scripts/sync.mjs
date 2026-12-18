@@ -92,6 +92,8 @@ if (process.argv.includes('--check')) {
 }
 
 const { convert, extractSource } = await import('./convert.mjs');
+const { buildFilter } = await import('./filter.mjs');
+const { verifyConversion } = await import('./verify.mjs');
 const commit = await resolveCommit(process.env.UPSTREAM_SHA);
 const [resource, license] = await Promise.all([raw(path, commit.sha), raw('LICENSE', commit.sha)]);
 assert.match(license, /^MIT License\b/);
@@ -100,34 +102,32 @@ const source = extractSource(resource);
 const hash = createHash('sha256').update(resource).digest('hex');
 const version = source.match(/\bourTwitchAdSolutionsVersion\s*=\s*(\d+)/)[1];
 const rule = await convert(resource);
+const verified = verifyConversion(source, rule.slice(rule.indexOf('#%#') + 3));
+if (verified) {
+    console.log('Worker verified: ' + verified.actual.functions.length + ' functions, '
+        + verified.expected.bytes + ' -> ' + verified.actual.bytes + ' bytes');
+}
 const base = 'https://raw.githubusercontent.com/' + repo + '/' + commit.sha + '/';
-const filter = [
-    '! Title: AdGuard Twitch VAFT (experimental)',
-    '! Description: Stable VAFT adapted for trusted AdGuard JavaScript filters.',
-    '! Homepage: https://github.com/lucasvhol/adguard-twitch-vaft',
-    '! Expires: 1 hour',
-    '! Version: ' + commit.commit.committer.date.replace(/\D/g, ''),
-    '! Upstream commit: ' + commit.sha,
-    '! Upstream SHA256: ' + hash,
-    '! VAFT internal version: ' + version,
-    ...license.trimEnd().split(/\r?\n/).map(line => '! ' + line),
-    rule, ''
-].join('\n');
+const readOptional = file => readFile(file, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+});
+const filter = buildFilter({
+    rule, license, previous: await readOptional('filter.txt'),
+    upstream: { commit: commit.sha, date: commit.commit.committer.date, sha256: hash, internalVersion: version }
+});
 const manifest = JSON.stringify({
     repository: repo, path, commit: commit.sha,
     source_url: base + path, source_sha256: hash, internal_version: Number(version),
     upstream_date: commit.commit.committer.date,
     upstream_message: commit.commit.message,
     rule_bytes: Buffer.byteLength(rule),
+    filter_version: filter.match(/^! Version: (\d+)$/m)[1],
     filter_sha256: createHash('sha256').update(filter).digest('hex')
 }, null, 2) + '\n';
 
 for (const [file, content] of [['filter.txt', filter], ['upstream.json', manifest], ['LICENSE', license]]) {
-    const old = await readFile(file, 'utf8').catch(error => {
-        if (error.code !== 'ENOENT') throw error;
-        return null;
-    });
-    if (old !== content) await writeFile(file, content);
+    if (await readOptional(file) !== content) await writeFile(file, content);
 }
 await output({ version, sha: commit.sha, short_sha: commit.sha.slice(0, 7), rule_bytes: Buffer.byteLength(rule) });
 console.log('Validated VAFT ' + version + ' at ' + commit.sha + ' (' + Buffer.byteLength(rule) + ' rule bytes)');
